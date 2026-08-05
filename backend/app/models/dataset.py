@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from app.models.upload_log import UploadLog
 
 
-class DatasetStatus(str, enum.Enum):
+class DatasetStatus(enum.StrEnum):
     PENDING = "pending"
     PROCESSING = "processing"
     DONE = "done"

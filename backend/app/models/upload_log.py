@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from app.models.dataset import Dataset
 
 
-class UploadLogStatus(str, enum.Enum):
+class UploadLogStatus(enum.StrEnum):
     SUCCESS = "success"
     FAILED = "failed"
 

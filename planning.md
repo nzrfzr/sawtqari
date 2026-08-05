@@ -15,15 +15,17 @@ Roadmap pengembangan aplikasi **SawtQari** (Speaker Recognition untuk suara qari
 ## Fase 0 — Setup & Fondasi
 **Tujuan:** proyek bisa dijalankan lokal, skeleton kosong tapi utuh.
 
-- [ ] Setup monorepo: `frontend/` (Next.js + TS + Tailwind), `backend/` (FastAPI)
-- [ ] Docker Compose: PostgreSQL + FastAPI + Next.js (+ volume untuk FAISS index file)
-- [ ] Konfigurasi environment variables (`.env.example`)
-- [ ] Setup linting/formatting (ESLint+Prettier di FE, ruff/black di BE)
-- [ ] Skema database awal (lihat `database.md`) + migration tool (Alembic)
-- [ ] Health check endpoint (`GET /health`)
-- [ ] Setup dasar tema UI (light/dark toggle, palet warna — lihat `design.md`) tanpa konten nyata
+- [x] Setup monorepo: `frontend/` (Next.js + TS + Tailwind), `backend/` (FastAPI)
+- [x] Docker Compose: PostgreSQL + FastAPI + Next.js (+ volume untuk FAISS index file)
+- [x] Konfigurasi environment variables (`.env.example`)
+- [x] Setup linting/formatting (ESLint+Prettier di FE, ruff/black di BE)
+- [x] Skema database awal (lihat `database.md`) + migration tool (Alembic)
+- [x] Health check endpoint (`GET /health`)
+- [x] Setup dasar tema UI (light/dark toggle, palet warna — lihat `design.md`) tanpa konten nyata
 
 **Selesai kalau:** `docker compose up` jalan, FE bisa fetch `/health` dari BE, DB terkoneksi.
+
+> **Status Fase 0 (2026-08-05):** semua item di atas selesai. Docker tidak tersedia di mesin development ini, jadi verifikasi dilakukan lokal tanpa container: ruff bersih, `pytest` 2/2 lulus, `alembic upgrade head --sql` menghasilkan SQL skema penuh, FE build sukses & terbukti fetch `/health` dari BE (status DB "error" hanya karena PostgreSQL belum jalan lokal — di compose, postgres disediakan otomatis). **Tersisa:** jalankan `docker compose up --build` sekali di mesin dengan Docker untuk konfirmasi akhir.
 
 ---
 

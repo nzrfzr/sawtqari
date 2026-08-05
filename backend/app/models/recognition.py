@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 
 
-class RecognitionMode(str, enum.Enum):
+class RecognitionMode(enum.StrEnum):
     MICROPHONE = "microphone"
     YOUTUBE = "youtube"
 
