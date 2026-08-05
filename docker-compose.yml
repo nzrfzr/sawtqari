@@ -1,0 +1,51 @@
+# SawtQari — deployment personal single machine (architecture.md §4)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sawtqari}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sawtqari_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-sawtqari}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-sawtqari} -d ${POSTGRES_DB:-sawtqari}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    # Migration otomatis saat start — aman diulang (idempotent).
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://sawtqari:sawtqari_dev@postgres:5432/sawtqari}
+    volumes:
+      # Index FAISS persisten antar restart (architecture.md §2.6). Mulai dipakai di Fase 2.
+      - faiss_index:/app/data/faiss
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
+    environment:
+      # URL backend dilihat dari dalam container frontend (server-side fetch).
+      INTERNAL_API_URL: ${INTERNAL_API_URL:-http://backend:8000/api}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  faiss_index:

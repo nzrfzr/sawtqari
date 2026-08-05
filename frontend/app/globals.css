@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens — design.md §2. Light mode di :root, dark mode via class .dark */
+:root {
+  --bg-base: #fbfdfc;
+  --bg-surface: #ffffff;
+  --bg-muted: #f0f6f2;
+  --green-primary: #0f6d42;
+  --green-primary-hover: #0b5934;
+  --green-soft: #e3f3e9;
+  --text-primary: #111412;
+  --text-secondary: #5b655f;
+  --border: #dce6e0;
+}
+
+.dark {
+  --bg-base: #0a0f0c;
+  --bg-surface: #111713;
+  --bg-muted: #161d18;
+  --green-primary: #34d399;
+  --green-primary-hover: #2bb989;
+  --green-soft: #173327;
+  --text-primary: #f3f6f4;
+  --text-secondary: #9aa69f;
+  --border: #232b26;
+}
+
+body {
+  @apply bg-base text-text-primary antialiased;
+}

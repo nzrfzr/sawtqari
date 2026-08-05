@@ -1,0 +1,1 @@
+"""SawtQari backend application package."""

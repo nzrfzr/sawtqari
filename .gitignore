@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Artefak besar (agent.md §4: jangan commit model weights / audio mentah)
+*.wav
+*.mp3
+*.flac
+*.pt
+*.bin
+data/
+faiss_index/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
