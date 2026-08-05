@@ -1,0 +1,4 @@
+- Client components are marked with the "use client" directive at the top of the file and use `useState`/`useEffect` for interactivity, while server components fetch data directly without a separate data layer.
+- API responses are typed via shared interfaces in `types/index.ts` and cast through `as HealthResponse` rather than using `any`.
+- Environment variables intended for the browser are prefixed with `NEXT_PUBLIC_` and injected at build time via Docker `ARG`/`ENV`, keeping runtime URLs out of source control.
+- UI state indicators combine both color classes and explicit text labels (e.g., "OK" / "Offline") instead of relying on color alone, as documented in design.md §7.

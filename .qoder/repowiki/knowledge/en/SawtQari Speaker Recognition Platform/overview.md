@@ -1,0 +1,1 @@
+Personal-use speaker recognition platform that orchestrates a Next.js frontend, FastAPI backend, PostgreSQL database, and FAISS vector index as Docker Compose services communicating over REST.

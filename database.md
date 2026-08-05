@@ -9,7 +9,7 @@
 | name | VARCHAR | Nama latin |
 | name_arabic | VARCHAR | Nama dalam huruf Arab |
 | country | VARCHAR | |
-| category | VARCHAR / ENUM | 4 kategori (definisikan nilai pastinya sebelum Fase 1 — lihat `planning.md` Keputusan Terbuka #3) |
+| category | ENUM `qari_category` | `rawafed`, `injaz`, `hub_media`, `fit` (diputuskan 2026-08-05 — lihat PRD §3.2) |
 | photo_url | TEXT (nullable) | |
 | created_at | TIMESTAMPTZ | |
 | updated_at | TIMESTAMPTZ | |
@@ -25,6 +25,7 @@
 | uploaded_at | TIMESTAMPTZ | |
 | processed_at | TIMESTAMPTZ (nullable) | |
 | failure_reason | TEXT (nullable) | Diisi kalau status=failed |
+| audio_hash | VARCHAR(64) (nullable) | Hash kasar envelope audio untuk deteksi duplikat saat upload (PRD §3.3) |
 
 ### `dataset_segment`
 | Kolom | Tipe | Keterangan |

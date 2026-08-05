@@ -1,0 +1,1 @@
+Docker Compose for orchestration; Next.js 14 + Tailwind CSS for the frontend; FastAPI + SQLAlchemy/Alembic + Pydantic for the backend; PostgreSQL 16 as relational store; FAISS for vector similarity search; SpeechBrain ECAPA-TDNN for speaker embedding generation.

@@ -1,0 +1,48 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en-US
+branch: main
+nodes_managed: true
+exported_at: "2026-08-05T08:35:14Z"
+modules:
+    "":
+        dir_name: SawtQari Speaker Recognition Platform
+        title: SawtQari Speaker Recognition Platform
+        scope:
+            - README.md
+            - PRD.md
+            - agent.md
+            - api.md
+            - architecture.md
+            - database.md
+            - design.md
+            - planning.md
+            - docker-compose.yml
+            - .gitignore
+            - .env.example
+        source_files: []
+        children:
+            - backend
+            - frontend
+        depends_on: []
+        related_to: []
+    backend:
+        dir_name: SawtQari FastAPI Backend
+        title: SawtQari FastAPI Backend
+        scope:
+            - backend/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend
+    frontend:
+        dir_name: SawtQari Next.js Frontend (Speaker Recognition UI)
+        title: SawtQari Next.js Frontend (Speaker Recognition UI)
+        scope:
+            - frontend/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend

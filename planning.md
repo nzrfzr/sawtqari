@@ -32,16 +32,18 @@ Roadmap pengembangan aplikasi **SawtQari** (Speaker Recognition untuk suara qari
 ## Fase 1 — Manajemen Qari & Dataset (tanpa ML dulu)
 **Tujuan:** CRUD penuh untuk qari & dataset, upload pipeline sampai tahap penyimpanan metadata (embedding di-mock/stub dulu).
 
-- [ ] CRUD Qari (nama, nama arab, negara, kategori, foto opsional)
-- [ ] Halaman daftar qari + detail qari
-- [ ] Upload dataset (audio) → convert WAV → normalisasi → validasi kualitas (durasi/silence/duplikat)
-- [ ] VAD + segmentasi (tanpa generate embedding asli dulu, bisa pakai dummy vector untuk uji pipeline)
-- [ ] Job queue/worker asynchronous untuk proses upload (status: pending/processing/done/failed)
-- [ ] Simpan metadata dataset & segmen ke PostgreSQL
-- [ ] Hapus audio mentah setelah diproses
-- [ ] UI status preprocessing real-time (polling atau websocket sederhana)
+- [x] CRUD Qari (nama, nama arab, negara, kategori, foto opsional)
+- [x] Halaman daftar qari + detail qari
+- [x] Upload dataset (audio) → convert WAV → normalisasi → validasi kualitas (durasi/silence/duplikat)
+- [x] VAD + segmentasi (tanpa generate embedding asli dulu, bisa pakai dummy vector untuk uji pipeline)
+- [x] Job queue/worker asynchronous untuk proses upload (status: pending/processing/done/failed)
+- [x] Simpan metadata dataset & segmen ke PostgreSQL
+- [x] Hapus audio mentah setelah diproses
+- [x] UI status preprocessing real-time (polling atau websocket sederhana)
 
 **Selesai kalau:** bisa tambah qari, upload beberapa file audio, lihat status "selesai diproses", metadata tersimpan benar.
+
+> **Status Fase 1 (2026-08-05):** semua item di atas selesai (embedding masih stub — log step `embedding`, sesuai rencana fase ini; UI edit qari belum dibuat, endpoint `PUT /api/qari/{id}` sudah siap). Kategori qari dikunci: `rawafed`, `injaz`, `hub_media`, `fit` (migration 0002). Terverifikasi: ruff bersih, 9/9 pytest lulus (termasuk unit test VAD/validasi/normalisasi), semua route terdaftar sesuai `api.md`, validasi kategori 422, FE build sukses & halaman `/qari` render. **Tersisa:** uji end-to-end dengan PostgreSQL (butuh Docker / `docker compose up`) — tambah qari → upload audio → status berubah ke "done".
 
 ---
 
@@ -110,7 +112,7 @@ Roadmap pengembangan aplikasi **SawtQari** (Speaker Recognition untuk suara qari
 |---|-----------|--------|
 | 1 | Simpan audio terkompresi untuk re-embed di masa depan, atau terima harus re-upload saat ganti model? | ⏳ Belum diputuskan |
 | 2 | Perlu login sederhana atau cukup akses via jaringan lokal saja? | ⏳ Belum diputuskan |
-| 3 | Jumlah kategori qari yang pasti (4 kategori — apa saja?) | ⏳ Perlu didefinisikan |
+| 3 | Jumlah kategori qari yang pasti (4 kategori — apa saja?) | ✅ Diputuskan: `rawafed`, `injaz`, `hub_media`, `fit` (lihat PRD §3.2) |
 | 4 | Batas durasi video YouTube yang di-sampling vs full-process | ⏳ Perlu didefinisikan |
 
 ---

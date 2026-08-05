@@ -1,0 +1,1 @@
+FastAPI-based REST backend for the SawtQari qari speaker recognition service, providing health endpoints, async SQLAlchemy/alembic data layer, and Pydantic settings-driven configuration.

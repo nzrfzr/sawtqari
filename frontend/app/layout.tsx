@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -33,7 +34,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 صوت القارئ
               </span>
             </div>
-            <ThemeToggle />
+            <div className="flex items-center gap-6">
+              <nav className="flex items-center gap-4 text-sm">
+                <Link href="/" className="text-text-secondary transition-colors hover:text-primary">
+                  Beranda
+                </Link>
+                <Link href="/qari" className="text-text-secondary transition-colors hover:text-primary">
+                  Qari
+                </Link>
+              </nav>
+              <ThemeToggle />
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-content px-6 py-8">{children}</main>

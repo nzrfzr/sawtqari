@@ -1,0 +1,1 @@
+Next.js 14.2 with React 18.3, TypeScript 5.6, Tailwind CSS 3.4 with PostCSS/Autoprefixer, ESLint + Prettier for linting/formatting, and Docker (node:20-alpine) for containerization using Next's `output: 'standalone'` mode.

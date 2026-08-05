@@ -1,0 +1,1 @@
+Run `npm run dev` for development, `npm run build` then `npm start` for production. Docker builds require passing `--build-arg NEXT_PUBLIC_API_URL=http://localhost:8000/api` (or overriding the default) so the client bundle knows the backend endpoint; the resulting image exposes port 3000 and runs `node server.js`.

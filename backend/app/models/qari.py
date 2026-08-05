@@ -1,8 +1,9 @@
+import enum
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, String, func
+from sqlalchemy import DateTime, Enum, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -12,6 +13,15 @@ if TYPE_CHECKING:
     from app.models.dataset import Dataset
 
 
+class QariCategory(enum.StrEnum):
+    """4 kategori qari — diputuskan 2026-08-05 (PRD §3.2, planning.md Keputusan #3)."""
+
+    RAWAFED = "rawafed"
+    INJAZ = "injaz"
+    HUB_MEDIA = "hub_media"
+    FIT = "fit"
+
+
 class Qari(Base):
     __tablename__ = "qari"
 
@@ -19,9 +29,7 @@ class Qari(Base):
     name: Mapped[str] = mapped_column(String(255))
     name_arabic: Mapped[str | None] = mapped_column(String(255))
     country: Mapped[str | None] = mapped_column(String(100))
-    # 4 kategori — nilai pastinya belum didefinisikan (planning.md Keputusan Terbuka #3),
-    # disimpan sebagai string dulu, bisa diperketat jadi ENUM setelah diputuskan.
-    category: Mapped[str | None] = mapped_column(String(50))
+    category: Mapped[QariCategory] = mapped_column(Enum(QariCategory, name="qari_category"))
     photo_url: Mapped[str | None] = mapped_column(String(1024))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

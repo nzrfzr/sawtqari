@@ -44,7 +44,11 @@ CRUD qari:
 - Nama Arab
 - Negara
 - Foto (opsional)
-- Kategori (4 kategori)
+- Kategori (4 kategori):
+  - `rawafed` — Rawafed (contoh: Alaa Aqel, Ayoub Musab)
+  - `injaz` — Injaz (contoh: Abdul Basit, Abdurrahman Sudais)
+  - `hub_media` — Hub Media (contoh: Muhammad Al Faqih)
+  - `fit` — Fit (contoh: Abdul Aziz Shuraim)
 
 ### 3.3 Manajemen Dataset
 - Tambah dataset

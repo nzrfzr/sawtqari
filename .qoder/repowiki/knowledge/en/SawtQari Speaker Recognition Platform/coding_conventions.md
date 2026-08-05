@@ -1,0 +1,4 @@
+- Each concern lives in its own Docker service (frontend, backend, postgres) with configuration passed exclusively via environment variables.
+- Backend route handlers stay thin — business logic is delegated to `services/` modules and async jobs to workers, never containing ML/audio processing directly.
+- ML model access is funneled through a single `EmbeddingModel` interface so swapping models requires changes only in that layer.
+- Persistent state (PostgreSQL data and FAISS index files) is stored in named Docker volumes rather than bind mounts.

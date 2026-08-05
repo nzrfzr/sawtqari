@@ -1,0 +1,1 @@
+Run the whole stack with `docker compose up`; the backend image runs `alembic upgrade head` automatically before starting uvicorn, and the frontend receives its API URL through build args (`NEXT_PUBLIC_API_URL`) and runtime env (`INTERNAL_API_URL`).

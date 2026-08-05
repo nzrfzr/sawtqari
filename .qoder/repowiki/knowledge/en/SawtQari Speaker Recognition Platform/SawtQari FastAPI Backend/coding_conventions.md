@@ -1,0 +1,5 @@
+- Configuration is defined as a single `Settings(BaseSettings)` class in `app/core/config.py` and instantiated as a module-level `settings` object consumed everywhere.
+- Database sessions are provided to routes through the `get_db` async generator dependency rather than direct engine usage.
+- SQLAlchemy models are imported in `app/models/__init__.py` solely to register them on `Base.metadata` for Alembic discovery.
+- Routers are created per feature module using `APIRouter(tags=[...])` and mounted in `main.py` with explicit prefixes.
+- Async database operations use `sqlalchemy.text()` for raw SQL and `engine.connect()` within async context managers.

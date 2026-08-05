@@ -1,0 +1,1 @@
+Next.js 14 client-side frontend for the SawtQari speaker recognition app, providing a health-check dashboard page and dark/light theme toggle with Tailwind CSS styling.

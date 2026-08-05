@@ -1,0 +1,1 @@
+FastAPI 0.115+ with Uvicorn ASGI server, SQLAlchemy 2.x async engine + asyncpg for PostgreSQL, Alembic 1.13+ for migrations, Pydantic Settings for configuration, pytest with auto asyncio mode, Ruff + Black for linting/formatting (line-length 100, py311 target).

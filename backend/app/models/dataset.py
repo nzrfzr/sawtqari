@@ -38,6 +38,8 @@ class Dataset(Base):
     )
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     failure_reason: Mapped[str | None] = mapped_column(Text)
+    # Hash kasar envelope audio untuk deteksi duplikat saat upload (PRD §3.3).
+    audio_hash: Mapped[str | None] = mapped_column(String(64))
 
     qari: Mapped["Qari"] = relationship(back_populates="datasets")
     segments: Mapped[list["DatasetSegment"]] = relationship(

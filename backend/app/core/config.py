@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     )
     cors_origins: list[str] = ["http://localhost:3000"]
     faiss_index_dir: str = "./data/faiss"
+    # Direktori sementara file upload — dihapus setelah pipeline selesai (PRD §4).
+    upload_dir: str = "./data/uploads"
 
 
 settings = Settings()
