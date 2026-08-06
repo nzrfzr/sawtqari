@@ -1,6 +1,10 @@
 # Environment & secrets
 .env
 
+# Dokumen proyek (PRD, planning, decision log, AI context, dsb) — lokal saja,
+# tidak ikut repo (permintaan user).
+docs/
+
 # Python
 __pycache__/
 *.pyc
@@ -21,6 +25,10 @@ out/
 *.bin
 data/
 faiss_index/
+
+# Hasil backup (scripts/backup.ps1) — berisi dump DB & arsip audio
+backups/
+*.dump
 
 # OS / editor
 .DS_Store
