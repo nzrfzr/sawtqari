@@ -1,6 +1,6 @@
 # SawtQari — Speaker Recognition untuk Suara Qari
 
-Aplikasi web **personal single-user** untuk mengenali identitas qari (pembaca Al-Qur'an)
+Aplikasi web untuk mengenali identitas qari (pembaca Al-Qur'an)
 dari suara. Input: link YouTube atau rekaman mikrofon 15–20 detik. Output: nama qari,
 confidence, kategori, dan Top-5 kandidat. Tema Islami hijau/putih/hitam dengan dark & light mode.
 
