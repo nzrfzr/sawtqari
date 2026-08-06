@@ -18,7 +18,14 @@ class RecognitionHistory(Base):
     __tablename__ = "recognition_history"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    mode: Mapped[RecognitionMode] = mapped_column(Enum(RecognitionMode, name="recognition_mode"))
+    mode: Mapped[RecognitionMode] = mapped_column(
+        # values_callable: asyncpg harus kirim .value lowercase, bukan .name.
+        Enum(
+            RecognitionMode,
+            name="recognition_mode",
+            values_callable=lambda cls: [e.value for e in cls],
+        )
+    )
     input_reference: Mapped[str | None] = mapped_column(Text)
     result_qari_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("qari.id", ondelete="SET NULL")

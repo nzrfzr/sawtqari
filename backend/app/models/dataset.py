@@ -30,7 +30,11 @@ class Dataset(Base):
     )
     name: Mapped[str] = mapped_column(String(255))
     status: Mapped[DatasetStatus] = mapped_column(
-        Enum(DatasetStatus, name="dataset_status"), default=DatasetStatus.PENDING
+        # values_callable: asyncpg harus kirim .value lowercase, bukan .name.
+        Enum(
+            DatasetStatus, name="dataset_status", values_callable=lambda cls: [e.value for e in cls]
+        ),
+        default=DatasetStatus.PENDING,
     )
     segment_count: Mapped[int] = mapped_column(Integer, default=0)
     uploaded_at: Mapped[datetime] = mapped_column(

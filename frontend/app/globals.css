@@ -13,6 +13,21 @@
   --text-primary: #111412;
   --text-secondary: #5b655f;
   --border: #dce6e0;
+
+  /* Status confidence — design.md §2 (3 level, tetap keluarga hijau + abu netral). */
+  --conf-high: var(--green-primary);
+  --conf-high-soft: var(--green-soft);
+  --conf-mid: #5c7a4f;
+  --conf-mid-soft: #ebf0e3;
+  --conf-low: #6b6b6b;
+  --conf-low-soft: #eef0ef;
+
+  /* Error teknis — merah tanah, dipakai sangat terbatas (design.md §2). */
+  --danger: #8c1f1f;
+  --danger-soft: #f7eaea;
+
+  /* Highlight shimmer untuk skeleton loading. */
+  --shimmer: rgba(15, 109, 66, 0.08);
 }
 
 .dark {
@@ -25,8 +40,89 @@
   --text-primary: #f3f6f4;
   --text-secondary: #9aa69f;
   --border: #232b26;
+
+  --conf-high: var(--green-primary);
+  --conf-high-soft: var(--green-soft);
+  --conf-mid: #8fb37a;
+  --conf-mid-soft: #1d2818;
+  --conf-low: #8a8a8a;
+  --conf-low-soft: #1e211f;
+
+  --danger: #c4514f;
+  --danger-soft: #2a1615;
+
+  --shimmer: rgba(255, 255, 255, 0.06);
 }
 
 body {
-  @apply bg-base text-text-primary antialiased;
+  @apply bg-base font-sans text-text-primary antialiased;
+}
+
+/* Bahasa Arab: font Naskh untuk seluruh UI + arah RTL diatur lewat
+   atribut dir di <html> (lib/i18n.tsx). Komponen tabel memakai utility
+   logis (text-start/pe-/ms-) agar rapi di kedua arah. */
+html[lang="ar"] body {
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+}
+
+@layer utilities {
+  /* Pola geometris tipis (design.md §4) — bintang 8 lewat mask, warna dari bg.
+     Dipakai dengan opacity rendah sebagai dekorasi empty state / header. */
+  .pattern-geo {
+    background-color: var(--green-primary);
+    -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g fill='black'><rect x='16' y='16' width='16' height='16'/><rect x='16' y='16' width='16' height='16' transform='rotate(45 24 24)'/></g></svg>");
+    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g fill='black'><rect x='16' y='16' width='16' height='16'/><rect x='16' y='16' width='16' height='16' transform='rotate(45 24 24)'/></g></svg>");
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    -webkit-mask-size: 48px 48px;
+    mask-size: 48px 48px;
+  }
+
+  /* Skeleton loading — shimmer halus (micro-interaction, planning Fase 5). */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: var(--bg-muted);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+
+  /* Batang waveform saat merekam — scaleY bergantian (design.md §5). */
+  .wave-bar {
+    animation: wave 1s ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Bar berjalan untuk progress indeterminate (upload/analisis). */
+@keyframes progress-slide {
+  0% {
+    left: -40%;
+  }
+  100% {
+    left: 105%;
+  }
 }

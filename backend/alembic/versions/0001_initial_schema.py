@@ -20,12 +20,23 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    # Enum dibuat eksplisit dulu; referensi kolom wajib create_type=False agar
+    # DDL create_table tidak mencoba membuat tipe yang sama untuk kedua kalinya.
     dataset_status = sa.Enum("pending", "processing", "done", "failed", name="dataset_status")
     recognition_mode = sa.Enum("microphone", "youtube", name="recognition_mode")
     upload_log_status = sa.Enum("success", "failed", name="upload_log_status")
     dataset_status.create(op.get_bind(), checkfirst=True)
     recognition_mode.create(op.get_bind(), checkfirst=True)
     upload_log_status.create(op.get_bind(), checkfirst=True)
+    dataset_status_col = postgresql.ENUM(
+        "pending", "processing", "done", "failed", name="dataset_status", create_type=False
+    )
+    recognition_mode_col = postgresql.ENUM(
+        "microphone", "youtube", name="recognition_mode", create_type=False
+    )
+    upload_log_status_col = postgresql.ENUM(
+        "success", "failed", name="upload_log_status", create_type=False
+    )
 
     op.create_table(
         "qari",
@@ -59,7 +70,7 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column("name", sa.String(255), nullable=False),
-        sa.Column("status", dataset_status, nullable=False, server_default="pending"),
+        sa.Column("status", dataset_status_col, nullable=False, server_default="pending"),
         sa.Column("segment_count", sa.Integer, nullable=False, server_default="0"),
         sa.Column(
             "uploaded_at",
@@ -120,7 +131,7 @@ def upgrade() -> None:
     op.create_table(
         "recognition_history",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("mode", recognition_mode, nullable=False),
+        sa.Column("mode", recognition_mode_col, nullable=False),
         sa.Column("input_reference", sa.Text, nullable=True),
         sa.Column(
             "result_qari_id",
@@ -150,7 +161,7 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column("step", sa.String(50), nullable=False),
-        sa.Column("status", upload_log_status, nullable=False),
+        sa.Column("status", upload_log_status_col, nullable=False),
         sa.Column("message", sa.Text, nullable=True),
         sa.Column(
             "logged_at",

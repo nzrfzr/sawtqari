@@ -29,7 +29,11 @@ class Qari(Base):
     name: Mapped[str] = mapped_column(String(255))
     name_arabic: Mapped[str | None] = mapped_column(String(255))
     country: Mapped[str | None] = mapped_column(String(100))
-    category: Mapped[QariCategory] = mapped_column(Enum(QariCategory, name="qari_category"))
+    # values_callable wajib: asyncpg mengirim enum .name (RAWAFED) tanpa ini,
+    # padahal nilai di PostgreSQL lowercase (rawafed).
+    category: Mapped[QariCategory] = mapped_column(
+        Enum(QariCategory, name="qari_category", values_callable=lambda cls: [e.value for e in cls])
+    )
     photo_url: Mapped[str | None] = mapped_column(String(1024))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

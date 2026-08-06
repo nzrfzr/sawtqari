@@ -29,7 +29,14 @@ class UploadLog(Base):
     )
     # misal: convert, normalize, validate, vad, embedding, save_faiss
     step: Mapped[str] = mapped_column(String(50))
-    status: Mapped[UploadLogStatus] = mapped_column(Enum(UploadLogStatus, name="upload_log_status"))
+    status: Mapped[UploadLogStatus] = mapped_column(
+        # values_callable: asyncpg harus kirim .value lowercase, bukan .name.
+        Enum(
+            UploadLogStatus,
+            name="upload_log_status",
+            values_callable=lambda cls: [e.value for e in cls],
+        )
+    )
     message: Mapped[str | None] = mapped_column(Text)
     logged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

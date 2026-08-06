@@ -4,13 +4,16 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { QARI_CATEGORIES } from "@/types";
-import { CATEGORY_EXAMPLES, CATEGORY_LABELS } from "@/lib/categories";
-import { ApiClientError, createQari } from "@/lib/api";
+import { createQari } from "@/lib/api";
+import { apiErrorMessage, useI18n } from "@/lib/i18n";
+import type { TranslationKey } from "@/lib/i18n-strings";
 import type { QariCategory } from "@/types";
+import { ErrorText } from "@/components/ui/ErrorFeedback";
 
 /** Form tambah qari (planning.md Fase 1: CRUD qari). */
 export function QariForm() {
   const router = useRouter();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +36,7 @@ export function QariForm() {
       setOpen(false);
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Gagal menyimpan qari.");
+      setError(apiErrorMessage(t, err, "qari.saveFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -46,7 +49,7 @@ export function QariForm() {
         onClick={() => setOpen(true)}
         className="rounded-[10px] bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
       >
-        + Tambah Qari
+        {t("qari.add")}
       </button>
     );
   }
@@ -56,13 +59,13 @@ export function QariForm() {
       onSubmit={handleSubmit}
       className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-card"
     >
-      <h2 className="text-xl font-semibold">Tambah Qari</h2>
+      <h2 className="text-xl font-semibold">{t("qari.formTitle")}</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nama (Latin) *">
+        <Field label={t("qari.fieldName")}>
           <input name="name" required maxLength={255} className={inputClass} />
         </Field>
-        <Field label="Nama Arab">
+        <Field label={t("qari.fieldNameArabic")}>
           <input
             name="name_arabic"
             maxLength={255}
@@ -71,10 +74,10 @@ export function QariForm() {
             className={`${inputClass} font-arabic`}
           />
         </Field>
-        <Field label="Negara">
+        <Field label={t("qari.fieldCountry")}>
           <input name="country" maxLength={100} className={inputClass} />
         </Field>
-        <Field label="Kategori *">
+        <Field label={t("qari.fieldCategory")}>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as QariCategory)}
@@ -82,18 +85,20 @@ export function QariForm() {
           >
             {QARI_CATEGORIES.map((value) => (
               <option key={value} value={value}>
-                {CATEGORY_LABELS[value]}
+                {t(`category.label.${value}` as TranslationKey)}
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-text-secondary">{CATEGORY_EXAMPLES[category]}</p>
+          <p className="mt-1 text-xs text-text-secondary">
+            {t(`category.example.${category}` as TranslationKey)}
+          </p>
         </Field>
-        <Field label="URL Foto (opsional)">
+        <Field label={t("qari.fieldPhoto")}>
           <input name="photo_url" maxLength={1024} className={inputClass} />
         </Field>
       </div>
 
-      {error && <p className="text-sm text-[#8C1F1F] dark:text-[#C4514F]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
 
       <div className="flex gap-3">
         <button
@@ -101,14 +106,14 @@ export function QariForm() {
           disabled={submitting}
           className="rounded-[10px] bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
-          {submitting ? "Menyimpan..." : "Simpan"}
+          {submitting ? t("qari.saving") : t("qari.save")}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className="rounded-[10px] px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-muted"
         >
-          Batal
+          {t("common.cancel")}
         </button>
       </div>
     </form>

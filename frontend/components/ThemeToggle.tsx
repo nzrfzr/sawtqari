@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 
+import { useI18n } from "@/lib/i18n";
+
 type Theme = "light" | "dark";
 
 /** Toggle dark/light mode — preferensi disimpan di localStorage (design.md §5). */
 export function ThemeToggle() {
+  const { t } = useI18n();
   const [theme, setTheme] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
 
@@ -34,8 +37,8 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-      title={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+      aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+      title={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
       className="flex h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-muted hover:text-primary"
     >
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}

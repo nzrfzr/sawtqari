@@ -1,11 +1,13 @@
 """Pipeline audio untuk upload dataset (PRD §4, architecture.md §3.1).
 
-Fase 1: convert → normalisasi → validasi kualitas → VAD/segmentasi.
-Generate embedding masih stub (model ECAPA-TDNN asli masuk di Fase 2).
+Tahap audio murni: convert → normalisasi → validasi kualitas → VAD/segmentasi.
+Generate embedding hidup di ML layer (services/ml), dipanggil worker upload.
 """
 import asyncio
 import hashlib
 import shutil
+import subprocess
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,8 +15,9 @@ import numpy as np
 import soundfile as sf
 
 from app.api.errors import ApiError, ErrorCode
+from app.core.config import settings
 
-AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".flac", ".ogg", ".opus", ".aac", ".wma"}
+AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".flac", ".ogg", ".opus", ".aac", ".wma", ".webm"}
 TARGET_SAMPLE_RATE = 16_000
 
 # Parameter validasi kualitas (PRD §3.3)
@@ -43,6 +46,8 @@ class Segment:
     start_seconds: float
     duration_seconds: float
     order_index: int
+    # ID baris dataset_segment — diisi worker setelah segmen dipersist (Fase 2).
+    segment_id: uuid.UUID | None = None
 
 
 def require_ffmpeg() -> None:
@@ -94,6 +99,78 @@ def load_wav(path: Path) -> np.ndarray:
     return samples
 
 
+async def probe_duration(path: Path) -> float:
+    """Durasi file audio (detik) via ffprobe — dipakai sampling YouTube (Fase 3)."""
+    require_ffmpeg()
+    proc = await asyncio.create_subprocess_exec(
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "default=noprint_wrappers=1:nokey=1",
+        str(path),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await proc.communicate()
+    if proc.returncode != 0:
+        raise ApiError(
+            ErrorCode.RECOGNITION_PROCESSING_FAILED,
+            f"Gagal membaca durasi audio: {stderr.decode(errors='replace').strip()[:300]}",
+            http_status=500,
+        )
+    try:
+        return float(stdout.decode().strip())
+    except ValueError as exc:
+        raise ApiError(
+            ErrorCode.RECOGNITION_PROCESSING_FAILED,
+            "Durasi audio tidak terbaca dari ffprobe.",
+            http_status=500,
+        ) from exc
+
+
+async def extract_window(
+    source: Path, destination: Path, start_seconds: float, duration_seconds: float
+) -> None:
+    """Ekstrak potongan audio jadi WAV 16kHz mono (sampling video panjang, Fase 3).
+
+    Dipakai mode YouTube saat durasi melebihi batas full-process (keputusan D21):
+    beberapa window diekstrak lalu digabung, alih-alih memproses seluruh video.
+    """
+    require_ffmpeg()
+    proc = await asyncio.create_subprocess_exec(
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        f"{start_seconds:.3f}",
+        "-t",
+        f"{duration_seconds:.3f}",
+        "-i",
+        str(source),
+        "-ac",
+        "1",
+        "-ar",
+        str(TARGET_SAMPLE_RATE),
+        "-c:a",
+        "pcm_s16le",
+        "-y",
+        str(destination),
+        stdout=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    _, stderr = await proc.communicate()
+    if proc.returncode != 0:
+        raise ApiError(
+            ErrorCode.RECOGNITION_PROCESSING_FAILED,
+            f"Gagal mengekstrak potongan audio: {stderr.decode(errors='replace').strip()[:300]}",
+            http_status=500,
+        )
+
+
 def normalize_peak(samples: np.ndarray, target_peak: float = 0.95) -> np.ndarray:
     """Normalisasi peak (langkah 3 pipeline)."""
     peak = float(np.max(np.abs(samples))) if samples.size else 0.0
@@ -104,6 +181,52 @@ def normalize_peak(samples: np.ndarray, target_peak: float = 0.95) -> np.ndarray
 
 def save_wav(path: Path, samples: np.ndarray) -> None:
     sf.write(str(path), samples, TARGET_SAMPLE_RATE, subtype="PCM_16")
+
+
+def compress_for_storage(input_path: Path, output_path: Path) -> None:
+    """Kompres WAV ke Opus 96kbps untuk penyimpanan jangka panjang (keputusan D20).
+
+    Dipanggil saat upload sukses agar audio tetap tersedia untuk re-embedding
+    ketika versi model di-upgrade, tanpa perlu upload ulang. Fungsi blocking —
+    panggil lewat ``asyncio.to_thread`` dari worker.
+    """
+    require_ffmpeg()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(input_path),
+            "-vn",
+            "-c:a",
+            "libopus",
+            "-b:a",
+            "96k",
+            str(output_path),
+        ],
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        detail = proc.stderr.decode(errors="replace").strip()[:300]
+        raise ApiError(
+            ErrorCode.UPLOAD_PROCESSING_FAILED,
+            f"Gagal mengompres audio untuk penyimpanan: {detail}",
+            http_status=500,
+        )
+
+
+def stored_audio_path(dataset_id: uuid.UUID) -> Path:
+    """Path konvensional audio terkompresi milik dataset (keputusan D20).
+
+    Tidak disimpan di database — diturunkan dari ``dataset_id``, konsisten
+    dengan pola pemetaan ``faiss_id`` (keputusan D17).
+    """
+    return Path(settings.audio_store_dir) / f"{dataset_id}.opus"
 
 
 def _rms_frames(samples: np.ndarray) -> np.ndarray:

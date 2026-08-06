@@ -5,8 +5,9 @@ dengan kode enum konsisten agar FE tidak perlu parsing string bebas.
 """
 import enum
 
-from fastapi import HTTPException, Request
+from fastapi import Request
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 class ErrorCode(enum.StrEnum):
@@ -18,6 +19,15 @@ class ErrorCode(enum.StrEnum):
     DATASET_TOO_SILENT = "DATASET_TOO_SILENT"
     DATASET_DUPLICATE = "DATASET_DUPLICATE"
     UPLOAD_PROCESSING_FAILED = "UPLOAD_PROCESSING_FAILED"
+    # Fase 3 — recognition (mikrofon & YouTube)
+    RECOGNITION_AUDIO_TOO_SHORT = "RECOGNITION_AUDIO_TOO_SHORT"
+    RECOGNITION_PROCESSING_FAILED = "RECOGNITION_PROCESSING_FAILED"
+    RECOGNITION_JOB_NOT_FOUND = "RECOGNITION_JOB_NOT_FOUND"
+    YOUTUBE_INVALID_URL = "YOUTUBE_INVALID_URL"
+    YOUTUBE_DOWNLOAD_FAILED = "YOUTUBE_DOWNLOAD_FAILED"
+    # Keputusan O2/D32 — login admin untuk halaman manajemen
+    AUTH_REQUIRED = "AUTH_REQUIRED"
+    AUTH_INVALID_CREDENTIALS = "AUTH_INVALID_CREDENTIALS"
 
 
 class ApiError(Exception):
@@ -37,8 +47,12 @@ async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
     )
 
 
-async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
-    """HTTPException bawaan FastAPI pun dibungkus format envelope yang sama."""
+async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    """HTTPException bawaan FastAPI pun dibungkus format envelope yang sama.
+
+    Dipasang untuk `starlette.exceptions.HTTPException` (kelas induk) agar 404
+    route tak dikenal juga ikut format envelope, bukan {"detail": ...} mentah.
+    """
     code = ErrorCode.INVALID_INPUT
     if exc.status_code == 404:
         code = ErrorCode.DATASET_NOT_FOUND

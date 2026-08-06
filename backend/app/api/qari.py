@@ -5,8 +5,10 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.auth import require_admin
 from app.api.errors import ApiError, ErrorCode
 from app.core.database import get_db
+from app.models.admin_user import AdminUser
 from app.models.dataset import Dataset
 from app.models.embedding import Embedding
 from app.models.qari import Qari, QariCategory
@@ -60,7 +62,9 @@ async def list_qari(
 
 @router.post("", response_model=QariRead, status_code=201)
 async def create_qari(
-    payload: QariCreate, session: AsyncSession = Depends(get_db)
+    payload: QariCreate,
+    session: AsyncSession = Depends(get_db),
+    _admin: AdminUser = Depends(require_admin),  # operasi manajemen butuh login (O2/D32)
 ) -> QariRead:
     qari = Qari(**payload.model_dump())
     session.add(qari)
@@ -93,7 +97,10 @@ async def get_qari(qari_id: uuid.UUID, session: AsyncSession = Depends(get_db)) 
 
 @router.put("/{qari_id}", response_model=QariRead)
 async def update_qari(
-    qari_id: uuid.UUID, payload: QariUpdate, session: AsyncSession = Depends(get_db)
+    qari_id: uuid.UUID,
+    payload: QariUpdate,
+    session: AsyncSession = Depends(get_db),
+    _admin: AdminUser = Depends(require_admin),  # operasi manajemen butuh login (O2/D32)
 ) -> QariRead:
     qari = await _get_qari_or_404(session, qari_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
@@ -104,7 +111,11 @@ async def update_qari(
 
 
 @router.delete("/{qari_id}", status_code=204)
-async def delete_qari(qari_id: uuid.UUID, session: AsyncSession = Depends(get_db)) -> None:
+async def delete_qari(
+    qari_id: uuid.UUID,
+    session: AsyncSession = Depends(get_db),
+    _admin: AdminUser = Depends(require_admin),  # operasi manajemen butuh login (O2/D32)
+) -> None:
     """Cascade hapus semua dataset, segmen, embedding & log terkait (api.md §2)."""
     qari = await _get_qari_or_404(session, qari_id)
     await session.delete(qari)

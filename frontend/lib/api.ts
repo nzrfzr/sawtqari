@@ -1,12 +1,21 @@
 import type {
   ApiErrorBody,
+  AppConfigResponse,
+  AuthStatus,
+  DashboardSummary,
   Dataset,
   DatasetCreated,
+  DatasetSummaryList,
   HealthResponse,
+  HistoryList,
+  LogoDisplayMode,
   Paginated,
   Qari,
   QariDetail,
+  RecognitionModeType,
+  RecognitionResponse,
   UploadLog,
+  YouTubeJob,
 } from "@/types";
 
 // Server (SSR, antar-container Docker) memakai INTERNAL_API_URL;
@@ -29,7 +38,13 @@ export class ApiClientError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, { cache: "no-store", ...init });
+  // credentials "include": cookie sesi admin ikut dikirim lintas asal
+  // (FE :3000 -> BE :8000 tetap same-site, SameSite=Lax cukup).
+  const res = await fetch(`${apiBase()}${path}`, {
+    cache: "no-store",
+    credentials: "include",
+    ...init,
+  });
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     let code = "UNKNOWN";
@@ -49,6 +64,23 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 // --- Health ---
 export async function getHealth(): Promise<HealthResponse> {
   return request<HealthResponse>("/health");
+}
+
+// --- Auth admin (keputusan O2/D32) ---
+export async function getAuthStatus(): Promise<AuthStatus> {
+  return request<AuthStatus>("/auth/me");
+}
+
+export async function loginAdmin(username: string, password: string): Promise<AuthStatus> {
+  return request<AuthStatus>("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export async function logoutAdmin(): Promise<void> {
+  return request<void>("/auth/logout", { method: "POST" });
 }
 
 // --- Qari ---
@@ -121,4 +153,72 @@ export async function deleteDataset(id: string): Promise<void> {
 export async function getDatasetLogs(id: string): Promise<UploadLog[]> {
   const res = await request<{ items: UploadLog[] }>(`/datasets/${id}/logs`);
   return res.items;
+}
+
+/** Daftar dataset lintas qari — data halaman log preprocessing (Fase 4). */
+export async function listAllDatasets(params: { page?: number; page_size?: number } = {}): Promise<DatasetSummaryList> {
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.page_size) query.set("page_size", String(params.page_size));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<DatasetSummaryList>(`/datasets${suffix}`);
+}
+
+// --- Recognition ---
+export async function recognizeMicrophone(blob: Blob, filename: string): Promise<RecognitionResponse> {
+  const form = new FormData();
+  form.set("audio", blob, filename);
+  return request<RecognitionResponse>("/recognition/microphone", { method: "POST", body: form });
+}
+
+export async function startYoutubeRecognition(url: string): Promise<{ job_id: string; status: string }> {
+  return request<{ job_id: string; status: string }>("/recognition/youtube", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function getYoutubeJob(jobId: string): Promise<YouTubeJob> {
+  return request<YouTubeJob>(`/recognition/youtube/${jobId}`);
+}
+
+// --- Riwayat & Dashboard (Fase 4, api.md §5 & §6) ---
+
+export interface HistoryQuery {
+  mode?: RecognitionModeType;
+  date_from?: string;
+  date_to?: string;
+  page?: number;
+  page_size?: number;
+}
+
+export async function getRecognitionHistory(params: HistoryQuery = {}): Promise<HistoryList> {
+  const query = new URLSearchParams();
+  if (params.mode) query.set("mode", params.mode);
+  if (params.date_from) query.set("date_from", params.date_from);
+  if (params.date_to) query.set("date_to", params.date_to);
+  if (params.page) query.set("page", String(params.page));
+  if (params.page_size) query.set("page_size", String(params.page_size));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<HistoryList>(`/recognition/history${suffix}`);
+}
+
+export async function getDashboardSummary(): Promise<DashboardSummary> {
+  return request<DashboardSummary>("/dashboard/summary");
+}
+
+// --- Config aplikasi (api.md §7, keputusan D37) ---
+export async function getAppConfig(): Promise<AppConfigResponse> {
+  return request<AppConfigResponse>("/config");
+}
+
+export async function updateAppConfig(payload: {
+  logo_display_mode: LogoDisplayMode;
+}): Promise<AppConfigResponse> {
+  return request<AppConfigResponse>("/config", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }

@@ -27,6 +27,10 @@ services:
     volumes:
       # Index FAISS persisten antar restart (architecture.md §2.6). Mulai dipakai di Fase 2.
       - faiss_index:/app/data/faiss
+      # Salinan audio Opus untuk re-embedding saat model di-upgrade (keputusan D20).
+      - audio_store:/app/data/audio
+      # Cache weights ECAPA-TDNN (~80MB) agar tidak di-download ulang tiap restart.
+      - model_cache:/root/.cache
     ports:
       - "8000:8000"
     depends_on:
@@ -49,3 +53,5 @@ services:
 volumes:
   postgres_data:
   faiss_index:
+  audio_store:
+  model_cache:

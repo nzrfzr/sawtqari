@@ -24,6 +24,26 @@ class DatasetList(BaseModel):
     items: list[DatasetRead]
 
 
+class DatasetSummaryRead(BaseModel):
+    """Baris daftar dataset lintas qari (Fase 4 — halaman log preprocessing)."""
+
+    id: uuid.UUID
+    qari_id: uuid.UUID
+    qari_name: str
+    name: str
+    status: DatasetStatus
+    segment_count: int
+    uploaded_at: datetime
+    processed_at: datetime | None
+
+
+class DatasetSummaryList(BaseModel):
+    items: list[DatasetSummaryRead]
+    total: int
+    page: int
+    page_size: int
+
+
 class DatasetCreated(BaseModel):
     """Response 202 untuk upload — proses lanjut async (api.md §3)."""
 

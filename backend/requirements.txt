@@ -7,3 +7,13 @@ pydantic-settings>=2.4
 python-multipart>=0.0.9
 numpy>=1.26
 soundfile>=0.12
+# Fase 2 — ML pipeline (planning.md): ECAPA-TDNN + FAISS.
+# Catatan: torch/torchaudio di Docker di-install dari index CPU (lihat Dockerfile)
+# agar image tidak membengkak oleh wheel CUDA.
+torch>=2.2
+torchaudio>=2.2
+speechbrain>=1.0
+faiss-cpu>=1.8
+# Fase 3 — recognition YouTube (planning.md): download audio untuk analisis
+# sesaat, tidak disimpan permanen (agent.md §6).
+yt-dlp>=2024.4.9

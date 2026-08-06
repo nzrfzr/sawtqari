@@ -8,6 +8,7 @@ Create Date: 2026-08-05
 from collections.abc import Sequence
 
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 from alembic import op
 
@@ -21,13 +22,17 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     qari_category = sa.Enum("rawafed", "injaz", "hub_media", "fit", name="qari_category")
     qari_category.create(op.get_bind(), checkfirst=True)
+    # Referensi kolom pakai create_type=False — tipe sudah dibuat di atas.
+    qari_category_col = postgresql.ENUM(
+        "rawafed", "injaz", "hub_media", "fit", name="qari_category", create_type=False
+    )
 
     # Kolom sebelumnya VARCHAR nullable dan DB masih kosong (pre-Fase 1),
     # jadi konversi langsung + NOT NULL aman.
     op.alter_column(
         "qari",
         "category",
-        type_=qari_category,
+        type_=qari_category_col,
         postgresql_using="category::text::qari_category",
         nullable=False,
     )

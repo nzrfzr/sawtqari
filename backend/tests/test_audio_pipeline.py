@@ -1,9 +1,14 @@
 """Unit test pipeline audio murni (tanpa DB): normalisasi, validasi, VAD."""
+import shutil
+import uuid
+
 import numpy as np
 import pytest
 
 from app.api.errors import ApiError, ErrorCode
 from app.services import audio
+
+HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
 
 def _tone(seconds: float, freq: float = 300.0, amplitude: float = 0.5) -> np.ndarray:
@@ -65,3 +70,19 @@ def test_detect_segments_splits_long_segment() -> None:
     segments = audio.detect_segments(samples)
     assert len(segments) >= 2
     assert all(s.duration_seconds <= audio.MAX_SEGMENT_SECONDS + 0.01 for s in segments)
+
+
+def test_stored_audio_path_derived_from_dataset_id() -> None:
+    dataset_id = uuid.uuid4()
+    path = audio.stored_audio_path(dataset_id)
+    assert path.name == f"{dataset_id}.opus"
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg tidak terpasang")
+def test_compress_for_storage_produces_opus(tmp_path) -> None:
+    wav_path = tmp_path / "input.wav"
+    audio.save_wav(wav_path, _tone(2.0))
+    opus_path = tmp_path / "arsip" / "output.opus"
+    audio.compress_for_storage(wav_path, opus_path)
+    assert opus_path.exists()
+    assert opus_path.stat().st_size > 0
